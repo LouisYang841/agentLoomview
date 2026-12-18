@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tide · AgentLoom</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#0a1c30;color:#fff4db;font-family:system-ui,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+main{position:absolute;left:9vw;top:17vh}
+time{font-size:min(19vw,12vh);font-weight:250;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+p{font-size:min(3vw,2.1vh);font-weight:500;letter-spacing:.23em;text-transform:uppercase;margin:1.6vh 0}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<main><time></time><p></p></main>
+<script>
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d");
+const clock = document.querySelector("time"), date = document.querySelector("p");
+let w, h, phase = 0, lastMinute;
+function resize() {
+  w = canvas.width = innerWidth * Math.min(devicePixelRatio, 2);
+  h = canvas.height = innerHeight * Math.min(devicePixelRatio, 2);
+}
+resize();
+addEventListener("resize", resize);
+addEventListener("pointerdown", () => phase += Math.PI / 3);
+function frame(t) {
+  const d = new Date();
+  const minute = d.toTimeString().slice(0,5);
+  if (minute !== lastMinute) {
+    lastMinute = clock.textContent = minute;
+    date.textContent = d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  }
+  const sky = c.createLinearGradient(0,0,0,h*.66);
+  sky.addColorStop(0,"#08182e"); sky.addColorStop(.52,"#36556a"); sky.addColorStop(1,"#e78b61");
+  c.fillStyle = sky; c.fillRect(0,0,w,h);
+  c.fillStyle = "#ffdb99";
+  c.beginPath(); c.arc(.69*w,.54*h,.109*Math.min(w,h),0,2*Math.PI); c.fill();
+  for(let i=0;i<32;i++){
+    c.beginPath(); c.moveTo(0,h);
+    for(let x=0;x<=100;x++){
+      const a = x*.056+i*.36+phase;
+      const y = .603+i*.014 + .019*Math.sin(a+t*.00032) + .008*Math.sin(a*2.7-t*.00021);
+      c.lineTo(x*w/100,y*h);
+    }
+    c.lineTo(w,h); c.fillStyle = "hsl(205,51%,"+(31-i*.8)+"%)"; c.fill();
+    c.strokeStyle = "rgba(255,215,166,"+(.48-i*.013)+")"; c.lineWidth=.001*w; c.stroke();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
